@@ -1,0 +1,15 @@
+# Sekrety i zmienne środowiskowe
+.env
+.env.*
+
+# Środowisko wirtualne i pliki tymczasowe Pythona
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Pliki systemowe i edytorów
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
