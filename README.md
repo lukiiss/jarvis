@@ -60,7 +60,7 @@ A live personal AI assistant inspired by Tony Stark's Jarvis, built to run on a 
 - [ ] **Stage 2:** Voice version – microphone, speech recognition, and speech synthesis (target: by the end of December 2026)
 - [ ] **Stage 3:** Wake word ("Hey Jarvis") / button activation and on-demand standby flow
 - [ ] **Stage 4:** Camera – analyzing single frames on command
-- [ ] **Stage 5:** Live video, 5-second buffer, and local face blurring
+- [ ] **Stage 5:** local face blurring and other security camera features
 - [ ] **Stage 6:** Porting to Raspberry Pi (Zero 2 W or Pi 5)
 - [ ] **Stage 7:** DIY smart glasses – wired version with 3D-printed mounts
-- [ ] **Stage 8:** Live video refinements and wireless upgrade
+- [ ] **Stage 8:** Wireless upgrade
