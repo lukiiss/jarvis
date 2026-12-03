@@ -57,7 +57,7 @@ A live personal AI assistant inspired by Tony Stark's Jarvis, built to run on a 
 ## Roadmap
 
 - [x] **Stage 1:** Text version – Python script sending a message to an API and printing the response
-- [ ] **Stage 2:** Voice version – microphone, speech recognition, and speech synthesis (target: by the end of December 2026)
+- [x] **Stage 2:** Voice version – microphone, speech recognition, and speech synthesis (target: by the end of December 2026)
 - [ ] **Stage 3:** Wake word ("Hey Jarvis") / button activation and on-demand standby flow
 - [ ] **Stage 4:** Camera – analyzing single frames on command
 - [ ] **Stage 5:** local face blurring and other security camera features
