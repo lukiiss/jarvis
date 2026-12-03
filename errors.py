@@ -1,14 +1,17 @@
 class AudioError(Exception):
     pass
 
-class PathNotFoundError(AudioError):
-    pass
-
 class NoAPIKeyError(Exception):
     pass
 
-class NoPlayerError(Exception):
+class WrongEnvironmentSettingError(Exception):
     pass
 
-class WrongEnvironmentSettingError(AudioError):
+class NoNetworkConnectionError(AudioError):
+    pass
+
+class NoPlayerError(AudioError):
+    pass
+
+class PathNotFoundError(AudioError):
     pass
