@@ -6,8 +6,9 @@ import vlc
 
 from dotenv import load_dotenv
 from google import genai
-from audio import tts, stt
+from audio import tts, stt, wait_for_wakeup
 from errors import NoAPIKeyError, WrongEnvironmentSettingError, NoNetworkConnectionError, NoPlayerError, AudioError
+from keypress import get_wakeup_keypress_event, get_text_mode_keypress_event, load_keypress
 
 #Loading env file
 load_dotenv()
@@ -31,10 +32,14 @@ except KeyError:
 #Connection with API
 CLIENT = genai.Client(api_key=GEMINI_API_KEY)
 
-speak_mode = True
 interaction_id = None
 error_count = 0
 output = ""
+awake = False
+
+wakeup_event = get_wakeup_keypress_event()
+text_mode_event = get_text_mode_keypress_event()
+load_keypress(wakeup=wakeup_event, text_mode=text_mode_event)
 
 print("="*20)
 print("Jarvis text model")
@@ -42,38 +47,53 @@ print("="*20)
 
 while True:
     try:
-        if speak_mode:
-            try:
-                input_text = stt()
-            except (NoAPIKeyError, sounddevice.PortAudioError, WrongEnvironmentSettingError) as e:
-                speak_mode = False
-                print(f"{ASSISTANT_NAME}: {e}")
-                continue
-            except NoNetworkConnectionError:
-                print(f"{ASSISTANT_NAME}: {NO_NETWORK_CONNECTION_ERROR}")
-                continue
+        if not text_mode_event.is_set():
+            if not wakeup_event.is_set():
+                try:
+                    input_text = wait_for_wakeup(samplerate=16000, channels=1, events=[wakeup_event, text_mode_event])
+                except (NoAPIKeyError, sounddevice.PortAudioError, WrongEnvironmentSettingError) as e:
+                    text_mode_event.set()
+                    print(f"{ASSISTANT_NAME}: {e}")
+                    continue
+                except NoNetworkConnectionError:
+                    print(f"{ASSISTANT_NAME}: {NO_NETWORK_CONNECTION_ERROR}")
+                    continue
+
+            else:
+                try:
+                    input_text = stt(events=[wakeup_event, text_mode_event])
+                except (NoAPIKeyError, sounddevice.PortAudioError, WrongEnvironmentSettingError) as e:
+                    text_mode_event.set()
+                    print(f"{ASSISTANT_NAME}: {e}")
+                    continue
+                except NoNetworkConnectionError:
+                    print(f"{ASSISTANT_NAME}: {NO_NETWORK_CONNECTION_ERROR}")
+                    continue
 
             if input_text: print(input_text)
 
             if input_text is None or input_text == "":
                  input_text = ""
+            elif input_text is False:
+                continue
             else:
                 input_text = input_text.strip()
         else:
             input_text = input("Input text: ").strip()
 
         if input_text == "":
+            wakeup_event.clear()
+            #TODO: Add sound
             continue
         elif input_text.lower().strip("., ") in ["exit","quit","wyjdź","koniec","papa"]:
             print(f"{ASSISTANT_NAME}: {EXIT_MESSAGE}")
             try: tts(EXIT_MESSAGE, VLC_INSTANCE, VLC_PLAYER)
             except Exception: pass
             sys.exit(0)
-        elif input_text.lower().strip(",. ") in ["jarvis enable speak mode", "jarvis włącz tryb mowy"]:
-            speak_mode = True
-            continue
-        elif input_text.lower().strip(",. ") in ["jarvis disable speak mode", "jarvis wyłącz tryb mowy"]:
-            speak_mode = False
+        elif input_text.lower().strip(",.") in ["jarvis przejdź w tryb uśpienia", "jarvis cisza"]:
+            wakeup_event.clear()
+            print(f"{ASSISTANT_NAME}: Przechodzę w tryb uśpienia")
+            tts("Przechodzę w tryb uśpienia", VLC_INSTANCE, VLC_PLAYER)
             continue
 
         #Tries to send question to API, in case the message can't be sent in one model it tries another one
@@ -108,6 +128,7 @@ while True:
             print(f"{ASSISTANT_NAME}: {output}")
             tts(output, VLC_INSTANCE, VLC_PLAYER)
             output = ""
+            error_count = 0
 
     except NoNetworkConnectionError:
         print(f"{ASSISTANT_NAME}: {NO_NETWORK_CONNECTION_ERROR}")
@@ -118,14 +139,14 @@ while True:
         sys.exit(0)
     except Exception as e:
         print(f"{ASSISTANT_NAME}: {e}")
-        if speak_mode:
+        if not text_mode_event.is_set():
             try: tts(str(e), VLC_INSTANCE, VLC_PLAYER)
             except Exception: pass
         error_count += 1
-        if error_count >= 5:
+        if error_count >= 3:
             print(f"{ASSISTANT_NAME}: {EXIT_MESSAGE}")
-            if speak_mode:
-                try: tts(f"{ASSISTANT_NAME}: {EXIT_MESSAGE}", VLC_INSTANCE, VLC_PLAYER)
+            if not text_mode_event.is_set():
+                try: tts(EXIT_MESSAGE, VLC_INSTANCE, VLC_PLAYER)
                 except Exception: pass
             break
         continue

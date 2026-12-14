@@ -18,6 +18,11 @@ A live personal AI assistant inspired by Tony Stark's Jarvis, built to run on a 
 - **Software:** Python on Raspberry Pi (and desktop PC during early prototyping), cloud LLM APIs (starting with free-tier Groq or Gemini, later Gemini Live for live vision, with potential to swap in a local model later), and local processing for wake-word detection, face blurring (OpenCV or MediaPipe), and the 5-second video buffer.
 - **Hardware:** Raspberry Pi (Zero 2 W or Pi 5) carried in a pocket or backpack, paired with a small camera, microphone, and speaker on smart glasses (plus an optional small display in the future), custom enclosures and mounts 3D-printed at home, starting wired and upgrading to wireless later.
 
+## Tech Choices
+
+- **Groq-whisper - High free usage limits and good transcription in different languages**
+- **Edge-TTS - Temporary choice, mostly because it's free and ready to use. Probably gonna be changed to paid TTS in the next stages**
+
 ## Setup & Usage
 
 1. Clone the repository:
